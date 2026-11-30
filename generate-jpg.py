@@ -23,19 +23,30 @@ MARGIN_LEFT = 400
 MARGIN_TOP_SANSKRIT = 70
 MARGIN_TOP_TAMIL = 580
 ASTRING = sys.argv[1]
-SKIP_LINES = 0 # Number of lines to skip at the start of each file
+SKIP_LINES = 1 # Number of lines to skip at the start of each file
 
 # get home folder from os env which works in macOS and Windows powershell too
 HOME = os.path.expanduser("~")
 
-# Load text
-with open(HOME + f"/books/srisrianna/krishna-bhakthi-rasodayam/{ASTRING}-sanskrit.txt", "r", encoding="utf-8") as f:
-    sanskrit_lines = [line.strip() for i, line in enumerate(f) if i >= SKIP_LINES]
+# Drop only empty lines; retain whitespace-only rows as layout slots.
+text_dir = HOME + "/books/srisrianna/krishna-bhakthi-rasodayam"
+with open(f"{text_dir}/{ASTRING}-sanskrit.txt", "r", encoding="utf-8") as f:
+    sanskrit_source = [line.rstrip("\r\n") for line in f][SKIP_LINES:]
 
-with open(HOME + f"/books/srisrianna/krishna-bhakthi-rasodayam/{ASTRING}-tamil.txt", "r", encoding="utf-8") as f:
-    tamil_lines = [line.strip() for i, line in enumerate(f) if i >= SKIP_LINES]
+with open(f"{text_dir}/{ASTRING}-tamil.txt", "r", encoding="utf-8") as f:
+    tamil_source = [line.rstrip("\r\n") for line in f][SKIP_LINES:]
 
-assert len(sanskrit_lines) == len(tamil_lines), "Line count mismatch."
+sanskrit_source = [line for line in sanskrit_source if line != ""]
+tamil_source = [line for line in tamil_source if line != ""]
+
+if len(sanskrit_source) != len(tamil_source):
+    raise ValueError(
+        f"Line count mismatch: {len(sanskrit_source)} Sanskrit lines, "
+        f"{len(tamil_source)} Tamil lines."
+    )
+
+sanskrit_lines = sanskrit_source
+tamil_lines = tamil_source
 
 # Create output folder
 if os.path.exists(HOME + "/Downloads/" + ASTRING):
